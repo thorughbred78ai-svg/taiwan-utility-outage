@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣停水停電查詢平台</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f4f7f9;--card:#fff;--ink:#17303d;--muted:#5b7180;--line:#d7e2e8;--accent:#0d6e9f;--water:#1976c9;--power:#e08a00;--low:#5aa7d6;--ongoing:#d63a2f;--upcoming:#2e9e5b;--ended:#8a97a0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#0b3d56;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header h1{font-size:20px;margin:0}header .sub{font-size:13px;opacity:.85}
+.lang button{background:transparent;color:#fff;border:1px solid #ffffff88;border-radius:6px;padding:5px 12px;cursor:pointer}
+.lang button.on{background:#fff;color:#0b3d56;font-weight:700}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.banner{background:#fff3cd;border:1px solid #e6c65c;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card .n{font-size:28px;font-weight:800}.card .l{color:var(--muted);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.panel h2{font-size:16px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{font-size:13px;color:var(--muted)}
+input,select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+button.act{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+a.btn{display:inline-block;background:#fff;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 12px;text-decoration:none;font-size:14px}
+#map{height:460px;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.clickable{cursor:pointer}tr.clickable:hover{background:#eef5f9}
+.badge{display:inline-block;border-radius:20px;color:#fff;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.small{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.scroll{max-height:460px;overflow:auto}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+.hotline{font-size:24px;font-weight:800}
+footer{color:var(--muted);font-size:12px;padding:10px 20px 30px;max-width:1280px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 data-i18n="title"></h1><div class="sub" data-i18n="subtitle"></div></div>
+  <div class="lang"><button id="lang-zh" type="button" title="繁體中文">ZH</button> <button id="lang-en" type="button">EN</button></div>
+</header>
+<main>
+  <div class="banner" id="disclaimer"></div>
+  <section class="cards" id="kpis"></section>
+
+  <section class="panel">
+    <h2 data-i18n="addressTitle"></h2>
+    <div class="row">
+      <input id="addr-q" type="search" data-i18n-ph="addressPh" style="min-width:320px;flex:1">
+      <button class="act" id="addr-btn" type="button" data-i18n="addressBtn"></button>
+    </div>
+    <div class="small" data-i18n="addressNote" style="margin-top:6px"></div>
+    <div id="addr-result" style="margin-top:10px"></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="mapTitle"></h2>
+    <div class="row" style="margin-bottom:10px">
+      <label><span data-i18n="kind"></span> <select id="f-kind">
+        <option value=""></option><option value="water"></option><option value="power"></option>
+      </select></label>
+      <label><span data-i18n="provider"></span> <select id="f-provider">
+        <option value=""></option><option value="taiwater"></option><option value="taipei_water"></option><option value="taipower"></option>
+      </select></label>
+      <label><span data-i18n="county"></span> <select id="f-county"><option value=""></option></select></label>
+      <label><span data-i18n="status"></span> <select id="f-status">
+        <option value=""></option><option value="ongoing"></option><option value="upcoming"></option><option value="ended"></option>
+      </select></label>
+      <label><span data-i18n="days"></span> <select id="f-days">
+        <option value="3">3</option><option value="7">7</option><option value="14" selected>14</option><option value="30">30</option><option value="60">60</option>
+      </select></label>
+      <label><span data-i18n="search"></span> <input id="f-q" type="search" data-i18n-ph="searchPh"></label>
+      <label><span data-i18n="basemap"></span> <select id="f-base"><option value="osm">OpenStreetMap</option><option value="nlsc">NLSC</option></select></label>
+      <button class="act" id="apply-filter" type="button" data-i18n="filter"></button>
+      <a class="btn" id="exp-csv" href="#" data-i18n="exportCsv"></a>
+    </div>
+    <div id="map"></div>
+    <div class="small" id="map-note" style="margin-top:6px"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2 data-i18n="listTitle"></h2>
+      <div class="small" id="list-meta"></div>
+      <div class="scroll"><table><thead><tr id="list-head"></tr></thead><tbody id="list-body"></tbody></table></div>
+    </section>
+    <section class="panel">
+      <h2 data-i18n="detailTitle"></h2>
+      <div id="detail"><span class="small" data-i18n="detailHint"></span></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2 data-i18n="contactsTitle"></h2>
+    <div class="cards" id="contacts" style="margin-bottom:0"></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="sourcesTitle"></h2>
+    <div id="sources"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const I18N={
+zh:{title:"台灣停水停電查詢平台",subtitle:"台水／北水停水・台電計畫性停電・GIS 圖台・地址查詢・官方聯絡資訊",
+disclaimer:"非官方發布：本平台整合官方公開資料（台水、北水處開放資料與台電計畫性工作停電公告）。查無符合不代表沒有停水／停電；台電突發停電需至官方系統以地址／電號查詢（本平台未串接、不繞過驗證碼）。實際影響範圍與時間以官方公告為準，緊急狀況撥打 119。",
+kTotal:"期間內案件",kWater:"停水／降壓",kPower:"計畫性停電",kOngoing:"進行中",kNext24:"未來 24 小時開始",kCounties:"受影響縣市",
+addressTitle:"地址／路名查詢",addressPh:"例：桃園市八德區友聯街、臺北市中山區長春路",addressBtn:"查詢",
+addressNote:"文字比對官方公告範圍；查無符合不代表沒有停水／停電，請再以官方查詢確認。",
+addrMatches:"筆可能相關公告",addrNone:"查無文字符合的公告（不代表沒有停水／停電）。請用下方官方查詢確認：",
+mapTitle:"GIS 圖台",kind:"類型",provider:"單位",county:"縣市",status:"狀態",days:"天數",search:"關鍵字",searchPh:"路名／原因／區處",
+basemap:"底圖",filter:"篩選",exportCsv:"匯出 CSV",
+all:"全部",water:"停水",power:"停電",taiwater:"台水",taipei_water:"北水處",taipower:"台電",
+ongoing:"進行中",upcoming:"即將開始",ended:"已結束",unknown:"未知",
+mapNote:"圖例：藍＝停水、淺藍＝降壓、橘＝計畫性停電。官方資料未提供影響範圍座標，標記置於縣市中心附近（同縣市分散顯示），僅供縣市層級瀏覽，絕非實際停水／停電範圍；實際範圍以公告文字與官方查詢為準。",
+listTitle:"公告清單",detailTitle:"案件詳情",detailHint:"點選清單或地圖標記查看詳情。",
+thKind:"類型",thTime:"時間",thArea:"影響範圍",thReason:"原因",
+contactsTitle:"官方聯絡資訊（2026-12-25 於官方網站核對）",sourcesTitle:"資料來源與限制",
+officialLink:"官方連結",datasetLink:"開放資料集",connected:"已串接",notConnected:"未串接（官方連結導向）",
+srcOk:"正常",srcStale:"使用舊快取",srcError:"抓取失敗",srcNot:"未串接",records:"筆",fetchedAt:"抓取時間",
+fProvider:"單位",fUnit:"廠所／區處",fCounty:"縣市／行政區",fTime:"停水／停電時間",fDaily:"（多日，每日該時段）",
+fCategory:"類別",fReason:"原因",fArea:"影響範圍",fHouseholds:"影響戶數",fContact:"聯絡電話",fStatus:"狀態",
+noReason:"官方開放資料未提供原因欄位，請點官方連結查看公告。",
+subOutage:"停水／停電",subLow:"降壓",subBoth:"停水＋降壓",
+loading:"載入中…",loadFail:"資料載入失敗，請確認服務已啟動後重試。",shown:"顯示",of:"／共",
+footer:"創作者 HHHuang・MIT 授權・資料著作權歸原提供機關所有・程式／AI 輸出須經專業判斷，不得作為行政處分之唯一依據。"},
+en:{title:"Taiwan Utility Outage Platform",subtitle:"Water outages (Taiwan Water / Taipei Water), Taipower planned power outages, GIS map, address check, official contacts",
+disclaimer:"Not an official release: this platform integrates official public data (Taiwan Water and Taipei Water open data, and Taipower planned work outage notices). No match does not mean there is no outage; sudden Taipower outages require the official per-address/account lookup (not connected here, no captcha bypass). Official notices prevail for scope and timing. Call 119 in an emergency.",
+kTotal:"Cases in window",kWater:"Water outage / low pressure",kPower:"Planned power outages",kOngoing:"Ongoing",kNext24:"Starting in next 24h",kCounties:"Counties affected",
+addressTitle:"Address / road check",addressPh:"e.g. a county, district and road name in Chinese",addressBtn:"Check",
+addressNote:"Text matching against official notice areas; no match does not mean there is no outage. Please confirm with the official channels.",
+addrMatches:"possibly related notices",addrNone:"No text-matching notice found (this does not mean there is no outage). Confirm with the official channels below:",
+mapTitle:"GIS map",kind:"Type",provider:"Provider",county:"County",status:"Status",days:"Days",search:"Keyword",searchPh:"Road / reason / unit",
+basemap:"Basemap",filter:"Filter",exportCsv:"Export CSV",
+all:"All",water:"Water",power:"Power",taiwater:"Taiwan Water",taipei_water:"Taipei Water",taipower:"Taipower",
+ongoing:"Ongoing",upcoming:"Upcoming",ended:"Ended",unknown:"Unknown",
+mapNote:"Legend: blue = water outage, light blue = low pressure, orange = planned power outage. Official data provides no affected-area coordinates; markers sit near county centres (spread within the county) for county-level browsing only and are never the actual outage area. Notice text and official lookup prevail.",
+listTitle:"Notices",detailTitle:"Case detail",detailHint:"Select a row or a map marker to see details.",
+thKind:"Type",thTime:"Time",thArea:"Affected area",thReason:"Reason",
+contactsTitle:"Official contacts (verified on official sites, 2026-12-25)",sourcesTitle:"Data sources and limitations",
+officialLink:"Official link",datasetLink:"Open dataset",connected:"Connected",notConnected:"Not connected (official link)",
+srcOk:"OK",srcStale:"Stale cache",srcError:"Fetch failed",srcNot:"Not connected",records:"records",fetchedAt:"Fetched at",
+fProvider:"Provider",fUnit:"Plant / district office",fCounty:"County / district",fTime:"Outage time",fDaily:"(multi-day, daily window)",
+fCategory:"Category",fReason:"Reason",fArea:"Affected area",fHouseholds:"Households affected",fContact:"Contact",fStatus:"Status",
+noReason:"The official open data has no reason field; see the official link for the notice.",
+subOutage:"Outage",subLow:"Low pressure",subBoth:"Outage + low pressure",
+loading:"Loading...",loadFail:"Failed to load data. Make sure the service is running and retry.",shown:"Showing",of:"of",
+footer:"Creator: HHHuang. MIT license. Data copyright belongs to the providing agencies. Program/AI output requires professional human judgment and must not be the sole basis for official decisions."}
+};
+let lang=localStorage.getItem("taiwan-utility-outage-lang")||"zh";
+const t=k=>I18N[lang][k]||k;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let map,baseLayer,markers=[],currentRows=[];
+
+function kindColor(o){return o.kind==="power"?"#e08a00":(o.subtype==="low_pressure"?"#5aa7d6":"#1976c9")}
+function statusColor(s){return s==="ongoing"?"#d63a2f":s==="upcoming"?"#2e9e5b":"#8a97a0"}
+function subtypeLabel(o){return o.subtype==="low_pressure"?t("subLow"):o.subtype==="outage_and_low_pressure"?t("subBoth"):t("subOutage")}
+function timeLabel(o){
+  if(o.date_text&&o.time_text)return esc(o.date_text)+" "+esc(o.time_text)+(o.daily_window?" "+t("fDaily"):"");
+  return esc(o.start)+" ~ "+esc(o.end);
+}
+function applyLang(){
+  document.documentElement.lang=lang==="zh"?"zh-Hant":"en";
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.placeholder=t(el.dataset.i18nPh));
+  $("lang-zh").classList.toggle("on",lang==="zh");
+  $("lang-en").classList.toggle("on",lang==="en");
+  $("disclaimer").textContent=t("disclaimer");
+  $("map-note").textContent=t("mapNote");
+  $("footer").textContent=t("footer");
+  const fill=(id,keys)=>{const sel=$(id);[...sel.options].forEach((op,i)=>op.textContent=i===0?t("all"):t(keys[i-1]))};
+  fill("f-kind",["water","power"]);
+  fill("f-provider",["taiwater","taipei_water","taipower"]);
+  fill("f-status",["ongoing","upcoming","ended"]);
+  $("f-county").options[0].textContent=t("all");
+  $("list-head").innerHTML=[t("thKind"),t("thTime"),t("thArea"),t("thReason")].map(h=>"<th>"+esc(h)+"</th>").join("");
+}
+function filters(){
+  const p=new URLSearchParams();
+  const kind=$("f-kind").value,provider=$("f-provider").value,county=$("f-county").value,
+        status=$("f-status").value,days=$("f-days").value,q=$("f-q").value.trim();
+  if(kind)p.set("kind",kind); if(provider)p.set("provider",provider);
+  if(county)p.set("county",county); if(status)p.set("status",status);
+  p.set("days",days); if(q)p.set("q",q);
+  return p;
+}
+function showDetail(o){
+  const rows=[
+    [t("fProvider"),esc(o.provider_name)+" ("+esc(t(o.provider))+")"],
+    [t("fUnit"),esc(o.unit||"-")],
+    [t("fCounty"),esc(o.county)+" "+esc(o.district)],
+    [t("fStatus"),'<span class="badge" style="background:'+statusColor(o.status)+'">'+esc(t(o.status))+"</span> "+esc(subtypeLabel(o))],
+    [t("fTime"),timeLabel(o)],
+    [t("fCategory"),esc(o.category)],
+    [t("fReason"),o.reason?esc(o.reason):esc(t("noReason"))],
+    [t("fArea"),esc(o.area)],
+    [t("fHouseholds"),o.households?esc(o.households):"-"],
+    [t("fContact"),esc(o.contact)],
+  ];
+  $("detail").innerHTML="<table>"+rows.map(r=>"<tr><th style='width:130px'>"+esc(r[0])+"</th><td>"+r[1]+"</td></tr>").join("")+"</table>"+
+    '<p><a class="btn" target="_blank" rel="noopener" href="'+esc(o.url)+'">'+esc(t("officialLink"))+"</a></p>";
+}
+function renderMap(rows){
+  if(!map){
+    map=L.map("map").fitBounds([[21.8,119.2],[25.45,122.25]]);
+  }
+  if(baseLayer)map.removeLayer(baseLayer);
+  baseLayer=$("f-base").value==="nlsc"
+    ?L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}",{attribution:"NLSC",maxZoom:19})
+    :L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19});
+  baseLayer.addTo(map);
+  markers.forEach(m=>map.removeLayer(m));markers=[];
+  rows.filter(o=>o.lat&&o.lon).forEach(o=>{
+    const m=L.circleMarker([o.lat,o.lon],{radius:6,color:kindColor(o),fillColor:kindColor(o),fillOpacity:.75,weight:2})
+      .addTo(map)
+      .bindPopup("<b>"+esc(o.provider_name)+"</b> "+esc(subtypeLabel(o))+"<br>"+timeLabel(o)+"<br>"+esc(o.area.slice(0,160))+"<br>"+esc(o.reason||t("noReason")));
+    m.on("click",()=>showDetail(o));
+    markers.push(m);
+  });
+}
+function renderList(rows,total){
+  currentRows=rows;
+  $("list-meta").textContent=t("shown")+" "+rows.length+" "+t("of")+" "+total;
+  $("list-body").innerHTML=rows.map((o,i)=>
+    '<tr class="clickable" data-i="'+i+'"><td><span class="dot" style="background:'+kindColor(o)+'"></span>'+
+    esc(t(o.kind))+"<br><span class='badge' style='background:"+statusColor(o.status)+"'>"+esc(t(o.status))+"</span></td>"+
+    "<td>"+timeLabel(o)+"<br><span class='small'>"+esc(o.county)+" "+esc(o.district)+"</span></td>"+
+    "<td>"+esc(o.area.slice(0,180))+"</td><td>"+esc((o.reason||t("noReason")).slice(0,120))+"</td></tr>"
+  ).join("");
+  document.querySelectorAll("#list-body tr").forEach(tr=>tr.onclick=()=>showDetail(currentRows[+tr.dataset.i]));
+}
+async function loadAll(){
+  const p=filters();
+  $("exp-csv").href="/api/export/outages.csv?"+p.toString();
+  try{
+    const [dash,list]=await Promise.all([
+      fetch("/api/dashboard?days="+encodeURIComponent($("f-days").value)).then(r=>r.json()),
+      fetch("/api/outages?limit=300&"+p.toString()).then(r=>r.json())
+    ]);
+    const kpis=[[dash.total,t("kTotal")],[dash.water,t("kWater")],[dash.power,t("kPower")],
+      [dash.ongoing,t("kOngoing")],[dash.starting_next_24h,t("kNext24")],[dash.counties_affected,t("kCounties")]];
+    $("kpis").innerHTML=kpis.map(k=>'<div class="card"><div class="n">'+esc(k[0])+'</div><div class="l">'+esc(k[1])+"</div></div>").join("");
+    const countySel=$("f-county"),cur=countySel.value;
+    countySel.innerHTML='<option value="">'+esc(t("all"))+"</option>"+
+      (dash.by_county||[]).map(c=>'<option value="'+esc(c.county)+'">'+esc(c.county)+" ("+esc(c.count)+")</option>").join("");
+    countySel.value=cur;
+    renderList(list.outages||[],list.total||0);
+    renderMap(list.outages||[]);
+    renderSources(dash.sources||[]);
+  }catch(e){
+    $("kpis").innerHTML='<div class="card">'+esc(t("loadFail"))+"</div>";
+  }
+}
+function renderSources(sources){
+  const stLabel=s=>s==="ok"?t("srcOk"):s==="stale"?t("srcStale"):s==="not_connected"?t("srcNot"):t("srcError");
+  $("sources").innerHTML="<table>"+sources.map(s=>
+    "<tr><td><b>"+esc(lang==="zh"?s.name_zh:s.name_en)+"</b><br><span class='small'>"+
+    esc(s.connected?t("connected"):t("notConnected"))+" · "+esc(stLabel(s.status))+
+    (s.connected?" · "+esc(s.count)+" "+esc(t("records")):"")+
+    (s.fetched_at?" · "+esc(t("fetchedAt"))+" "+esc(s.fetched_at):"")+"</span></td>"+
+    "<td>"+esc(lang==="zh"?s.note_zh:s.note_en)+"<br>"+
+    '<a target="_blank" rel="noopener" href="'+esc(s.official_url)+'">'+esc(t("officialLink"))+"</a>"+
+    (s.dataset_url?' · <a target="_blank" rel="noopener" href="'+esc(s.dataset_url)+'">'+esc(t("datasetLink"))+"</a>":"")+
+    "</td></tr>").join("")+"</table>";
+}
+async function loadContacts(){
+  try{
+    const d=await fetch("/api/contacts").then(r=>r.json());
+    $("contacts").innerHTML=(d.contacts||[]).map(c=>
+      '<div class="card"><div class="l">'+esc(lang==="zh"?c.name_zh:c.name_en)+'</div>'+
+      '<div class="hotline">'+esc(c.hotline)+'</div><div class="small">'+esc(lang==="zh"?c.note_zh:c.note_en)+"</div>"+
+      '<p><a target="_blank" rel="noopener" href="'+esc(c.url)+'">'+esc(t("officialLink"))+"</a></p></div>"
+    ).join("");
+  }catch(e){}
+}
+async function addressCheck(){
+  const q=$("addr-q").value.trim();
+  if(q.length<2)return;
+  const box=$("addr-result");box.innerHTML=esc(t("loading"));
+  try{
+    const d=await fetch("/api/address-check?days="+encodeURIComponent($("f-days").value)+"&q="+encodeURIComponent(q)).then(r=>r.json());
+    const warn='<div class="banner" style="margin:8px 0">'+esc(lang==="zh"?d.warning_zh:d.warning_en)+"</div>";
+    const guidance="<p>"+(d.official_guidance||[]).map(g=>
+      '<a class="btn" target="_blank" rel="noopener" href="'+esc(g.url)+'">'+esc(lang==="zh"?g.name_zh:g.name_en)+" ("+esc(g.contact)+")</a>"
+    ).join(" ")+"</p>";
+    if(!d.matches||d.matches.length===0){
+      box.innerHTML=warn+"<p>"+esc(t("addrNone"))+"</p>"+guidance;return;
+    }
+    box.innerHTML=warn+"<p><b>"+esc(d.total_matches)+"</b> "+esc(t("addrMatches"))+"</p>"+
+      "<table>"+d.matches.map(o=>
+        "<tr><td><span class='dot' style='background:"+kindColor(o)+"'></span>"+esc(t(o.kind))+
+        "<br><span class='badge' style='background:"+statusColor(o.status)+"'>"+esc(t(o.status))+"</span></td>"+
+        "<td>"+timeLabel(o)+"<br>"+esc(o.area.slice(0,220))+"<br><span class='small'>"+esc(o.reason||t("noReason"))+
+        " · "+esc(o.contact)+'</span> <a target="_blank" rel="noopener" href="'+esc(o.url)+'">'+esc(t("officialLink"))+"</a></td></tr>"
+      ).join("")+"</table>"+guidance;
+  }catch(e){box.innerHTML=esc(t("loadFail"))}
+}
+$("lang-zh").onclick=()=>{lang="zh";localStorage.setItem("taiwan-utility-outage-lang",lang);applyLang();loadAll();loadContacts()};
+$("lang-en").onclick=()=>{lang="en";localStorage.setItem("taiwan-utility-outage-lang",lang);applyLang();loadAll();loadContacts()};
+$("apply-filter").onclick=loadAll;
+$("f-base").onchange=()=>renderMap(currentRows);
+$("addr-btn").onclick=addressCheck;
+$("addr-q").addEventListener("keydown",e=>{if(e.key==="Enter")addressCheck()});
+applyLang();loadAll();loadContacts();
+</script>
+</body>
+</html>
