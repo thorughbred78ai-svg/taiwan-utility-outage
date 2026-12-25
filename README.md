@@ -69,6 +69,10 @@ GET /api/export/outages.csv?...（同上篩選）
 - [docs/API.md](docs/API.md)：依實際路由盤點的完整 API 文件。
 - [mcp/README.md](mcp/README.md)：**本 repo 未內建 MCP server**，誠實標示現況，附建議 tool 映射與 HTTP-to-MCP wrapper 範例（未隨專案發布／測試）。
 
+## Telegram 查詢與推播範例
+
+[`telegram/`](telegram/) 提供標準函式庫 Python Bot 範例：`/water`、`/power`、`/address`、`/contacts` 指令查詢與新公告訂閱推播。token 只走環境變數、chat id 白名單，詳見 [telegram/README.md](telegram/README.md)。
+
 ## 建置與執行
 
 需求：Rust toolchain、系統 `curl`（上游抓取子程序）。
@@ -185,6 +189,10 @@ All endpoints are read-only; there are no write endpoints.
 - [SKILL.md](SKILL.md): trigger conditions, install/run, API table with curl examples, I/O notes, limitations and safety (bilingual summary).
 - [docs/API.md](docs/API.md): full API reference from the actual routes.
 - [mcp/README.md](mcp/README.md): **this repo does not ship an MCP server**; current state stated honestly, with a suggested tool mapping and an HTTP-to-MCP wrapper example (not shipped or tested with this project).
+
+### Telegram query & push example
+
+[`telegram/`](telegram/) contains a standard-library Python bot example: `/water`, `/power`, `/address`, `/contacts` queries plus new-notice subscription pushes. Token via environment only, chat-ID allow-list; see [telegram/README.md](telegram/README.md).
 
 ### Build and run
 
