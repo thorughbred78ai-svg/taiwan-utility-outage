@@ -1,3 +1,19 @@
+# Taiwan Utility Outage — Water and power outages by address
+
+> **Pain point:** Outage notices are scattered by utility. This maps water and planned power outages with address lookup and official contacts.
+
+[English](#english) | [繁體中文](#zh-tw)
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/taiwan-utility-outage && cd taiwan-utility-outage && cargo run --release → http://127.0.0.1:8920`
+
+![screenshot](docs/screenshot.png)
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
+
+---
+
+<a id="zh-tw"></a>
+
 # 台灣停水停電查詢平台（taiwan-utility-outage）
 
 [繁體中文](#繁體中文) | [English](#english)
