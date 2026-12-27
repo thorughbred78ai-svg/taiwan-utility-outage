@@ -54,7 +54,7 @@ Rust axum 單一服務（綁 `127.0.0.1:8920`、前端內嵌、免金鑰），�
 ## 功能
 
 - 儀表板：期間內案件、停水／降壓、計畫性停電、進行中、未來 24 小時開始、受影響縣市與縣市彙總
-- GIS 圖台：Leaflet，OpenStreetMap／國土測繪中心 NLSC 電子地圖底圖；藍＝停水、淺藍＝降壓、橘＝計畫性停電，點選詳情。**官方資料未提供影響範圍座標，標記置於縣市中心附近（同縣市分散），僅供縣市層級瀏覽，絕非實際停水／停電範圍**
+- GIS 圖台：MapLibre GL JS，OpenStreetMap／國土測繪中心 NLSC 電子地圖底圖；藍＝停水、淺藍＝降壓、橘＝計畫性停電，點選詳情。**官方資料未提供影響範圍座標，標記置於縣市中心附近（同縣市分散），僅供縣市層級瀏覽，絕非實際停水／停電範圍**
 - 地址查詢：縣市／行政區／路名文字比對公告範圍，附三單位官方查詢連結與客服電話；查無符合不代表沒有停水／停電
 - 篩選：類型（停水／停電）、單位（台水／北水處／台電）、縣市、狀態（進行中／即將開始／已結束）、天數（3–60，預設 14）、關鍵字；清單進行中優先
 - 案件詳情：單位、廠所／區處、縣市／行政區、時間（多日時段標明每日時段）、類別、原因、影響範圍、影響戶數、聯絡電話、官方連結
@@ -175,7 +175,7 @@ Upstream cache is 30 minutes; a failed source keeps its previous records marked 
 ### Features
 
 - Dashboard: cases in window, water, planned power, ongoing, starting in 24h, counties affected and per-county totals
-- GIS map: Leaflet with OpenStreetMap / NLSC basemaps; blue = water outage, light blue = low pressure, orange = planned power outage. **Official data has no affected-area coordinates; markers sit near county centres (spread within the county) for county-level browsing only and are never the actual outage area**
+- GIS map: MapLibre GL JS with OpenStreetMap / NLSC basemaps; blue = water outage, light blue = low pressure, orange = planned power outage. **Official data has no affected-area coordinates; markers sit near county centres (spread within the county) for county-level browsing only and are never the actual outage area**
 - Address check: county/district/road text matching against notice areas, with official lookup links and hotlines; no match does not mean no outage
 - Filters: type, provider, county, status (ongoing/upcoming/ended), days (3-60, default 14), keyword; ongoing cases listed first
 - Case detail: provider, plant/district office, county/district, time (daily windows marked), category, reason, affected area, households, contact, official link
@@ -249,3 +249,8 @@ The global allocator is [mimalloc](https://github.com/microsoft/mimalloc) (featu
 - Map markers are approximate county-centre positions, not affected areas; address check is text matching, not address-level determination
 - Upstream update frequency and availability are up to the agencies; 30-minute cache, failures marked stale/error
 - Data copyright belongs to the providing agencies
+
+## 地圖引擎 / Map engine
+
+- 繁體中文：互動地圖使用 MapLibre GL JS 4.7.1 與 OpenFreeMap 向量圖磚（OpenStreetMap 資料）；NLSC 臺灣通用電子地圖與 WMS 疊圖仍可切換。縮放、拖曳、popup 與搜尋行為維持不變；無資料或無法判讀時不標示安全。
+- English: Interactive maps use MapLibre GL JS 4.7.1 with OpenFreeMap vector tiles (OpenStreetMap data); NLSC e-Map raster and WMS overlays remain switchable. Zoom, pan, popups and search are preserved; missing or cannot-judge data is never shown as safe.
