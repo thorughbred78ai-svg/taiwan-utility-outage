@@ -72,7 +72,7 @@ GET /api/dashboard?days=14
 GET /api/outages?kind=water|power&provider=taiwater|taipei_water|taipower&county=&district=&q=&status=ongoing|upcoming|ended&days=14&limit=200
 GET /api/outages.geojson?...（同上篩選）
 GET /api/outages/{id}
-GET /api/address-check?q=桃園市八德區友聯街&days=14
+GET /api/address-check?q=<縣市>八德區友聯街&days=14
 GET /api/contacts
 GET /api/export/outages.csv?...（同上篩選）
 ```

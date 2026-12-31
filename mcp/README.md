@@ -65,7 +65,7 @@ def address_check(q, days=14):
 ```bash
 curl http://127.0.0.1:8920/api/health
 curl 'http://127.0.0.1:8920/api/dashboard?days=14'
-curl -G http://127.0.0.1:8920/api/address-check --data-urlencode 'q=桃園市八德區友聯街'
+curl -G http://127.0.0.1:8920/api/address-check --data-urlencode 'q=<縣市>八德區友聯街'
 ```
 
 ## 限制 / Limitations
