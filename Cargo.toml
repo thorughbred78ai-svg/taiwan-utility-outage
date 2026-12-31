@@ -1,6 +1,6 @@
 [package]
 name = "taiwan-utility-outage"
-version = "1.1.1"
+version = "1.2.0"
 edition = "2021"
 description = "台灣停水停電查詢平台 / Taiwan utility outage platform: Taiwan Water and Taipei Water open-data water outages plus Taipower planned power-outage notices, GIS map, address check, official contacts"
 license = "MIT"
