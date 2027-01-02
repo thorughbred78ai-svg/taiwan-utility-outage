@@ -20,7 +20,7 @@
 
 ## 繁體中文
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-utility-outage)](https://github.com/thorughbred78ai-svg/taiwan-utility-outage/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![Taiwan Water Open Series](https://img.shields.io/badge/Taiwan%20Water-Open%20Series-0d6e9f)](https://github.com/thorughbred78ai-svg/taiwan-utility-outage)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-utility-outage)](https://github.com/thorughbred78ai-svg/taiwan-utility-outage/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![Taiwan Water Open Series](https://img.shields.io/badge/Taiwan%20Water-Open%20Series-0d6e9f)](https://github.com/thorughbred78ai-svg/taiwan-utility-outage)
 
 ![主畫面截圖 Screenshot](docs/screenshot.png)
 
@@ -141,13 +141,13 @@ curl http://127.0.0.1:8920/api/health
 
 ## English
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-utility-outage)](https://github.com/thorughbred78ai-svg/taiwan-utility-outage/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-utility-outage)](https://github.com/thorughbred78ai-svg/taiwan-utility-outage/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 
 ![Screenshot](docs/screenshot.png)
 
 **Quick start:** `git clone https://github.com/thorughbred78ai-svg/taiwan-utility-outage.git && cd taiwan-utility-outage && cargo run --release`, then open <http://127.0.0.1:8920>. Prebuilt Linux x86_64 binaries are on [Releases](https://github.com/thorughbred78ai-svg/taiwan-utility-outage/releases).
 
-Creator: HHHuang. License: MIT (see LICENSE). No header logo, no keys, no personal data.
+Creator: HHHuang. License: MIT OR Apache-2.0 (see LICENSE). No header logo, no keys, no personal data.
 
 > **Not an official release.** No match does not mean there is no water or power outage. Sudden Taipower outages require the official per-address/account lookup (not connected here; no captcha bypass, no fabricated realtime data). Official notices prevail for scope and timing; call 119 in an emergency. Program/AI output requires professional human judgment and must not be the sole basis for official decisions.
 
